@@ -78,10 +78,40 @@ this week." That is fine for the first save.
 
 ## Updating
 
-Read the current page, change `SETUP`, `PLAYS` and `MEASURES`, refresh the snapshot and the
-summary, and publish to the same artifact. Keep anything a weekly review saved (`plan`,
-`ideas`, goal numbers and `askedAt`, `owners`). If the page now reads a connector or tool it
-did not before, update its declaration first. Never create a second dashboard.
+Every update rebuilds the page from this plugin's `dashboard-template.html`, so a dashboard
+made by an older version picks up the new page each time Claude touches it. Never edit the
+old page's code in place.
+
+1. **Read the current page** and take three things from it: `SETUP` (the JSON in
+   `<script id="setup">`), and the `PLAYS` and `MEASURES` lists (the JavaScript after
+   `const PLAYS = [` and `const MEASURES = [`).
+2. **Start from the template** and put them in, as in "Build the page":
+   - `SETUP` exactly as it was, with anything a weekly review saved (`plan`, `ideas`, goal
+     numbers and `askedAt`, `owners`). Set `"version": 4`; a setup with one `goal` becomes
+     `goals: [goal]`. Never put back `"demo": true`.
+   - The ready-made plays (`gmail-waiting-on-you`, `calendar-prepare`,
+     `calendar-follow-up`) the founder had, in the template's current version. Every other
+     play and every measure, copied as they are.
+3. **Make the change they asked for**, if any (a new tool, a new goal, a fix), then refresh the
+   snapshot and the summary. Anything you cannot read right now keeps its part of the old
+   snapshot and the old `takenAt`; say so in one line.
+4. **Publish to the same artifact.** Read its current declaration first (your artifact tools
+   have a way). If the page now reads a connector or tool it did not before, or the
+   declaration lacks `sample` or `artifact` (older pages may), declare again with everything
+   in "Publish it". Never create a second dashboard.
+
+If a carried-over play or measure no longer works on the new page, leave it out, say so in one
+line, and offer to write it again.
+
+### What is new on the page
+
+For the one line you tell the founder after an update. Newest first; add a line whenever the
+template changes.
+
+- **0.4.1** — "Ask Claude why" on a number and "Work on it here" on an idea answer right on
+  the page, instead of copying a prompt.
+- **0.4.0** — "Draft it here" and "Save to Gmail drafts", the weekly review on the page, and up
+  to two goals.
 
 ## What to tell the founder
 

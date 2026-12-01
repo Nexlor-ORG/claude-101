@@ -54,7 +54,9 @@ dashboard tools installed.
 Claude asks a few short questions (about ten minutes), helps you connect one or two tools,
 and gives you a link to your dashboard. Once a week, press **Weekly review** on the page
 (about five minutes). Come back any time and say "add my Shopify to my dashboard", "my goal
-has changed", "start my What's next from scratch" or "refresh my dashboard".
+has changed", "start my What's next from scratch" or "refresh my dashboard". When a new
+version of the plugin comes out, say "update my dashboard to the latest version": your setup
+stays, and the page gets the new features.
 
 ## Status: 0.4, in testing
 

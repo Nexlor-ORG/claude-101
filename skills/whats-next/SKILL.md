@@ -1,6 +1,6 @@
 ---
 name: whats-next
-description: Use when someone wants to set up, open, update, refresh or review their "What's next" dashboard — "set up my What's next dashboard", "what should I do next in my business", "continue my What's next setup", "start my What's next from scratch", "do my What's next weekly review", "add my Shopify to my dashboard", "my goal has changed", "refresh my dashboard", or /whats-next. Interviews a founder about their business, finds and helps connect the tools they already use, and publishes a live dashboard of up to three things they can do next.
+description: Use when someone wants to set up, open, update, refresh or review their "What's next" dashboard — "set up my What's next dashboard", "what should I do next in my business", "continue my What's next setup", "start my What's next from scratch", "do my What's next weekly review", "add my Shopify to my dashboard", "my goal has changed", "refresh my dashboard", "update my dashboard to the latest version", or /whats-next. Interviews a founder about their business, finds and helps connect the tools they already use, and publishes a live dashboard of up to three things they can do next.
 ---
 
 # What's next
@@ -77,6 +77,7 @@ Read the saved `SETUP` from their dashboard, then do only what they asked:
 | "My goal has changed" | Interview moves 2 to 4 only, confirm the new summary, update the page. |
 | "Do my weekly review" | The weekly review, below. |
 | "Refresh my dashboard" | Run every play and measure yourself, rewrite the summary, update the snapshot and the page. |
+| "Update my dashboard to the latest version" | Rebuild it from the template, keeping their setup (`dashboard.md`, Updating), refresh the snapshot, and say in one line what is new on the page (`dashboard.md`, What is new on the page). |
 | "That's wrong" / "stop showing me that" | Fix or remove the play or measure, update the page. |
 | Anything else about the business | Help them, using the saved setup as context. |
 
