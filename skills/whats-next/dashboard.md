@@ -97,6 +97,7 @@ Keep it to a few lines:
   shows what didn't fit.
 - "Needs attention" shows only the numbers that need you. "See all numbers" shows the rest,
   "How it's worked out" shows the sum behind each, and "Not shown yet" says what's missing.
+  "Ask Claude why" on a number, and "Work on it here" on an idea, answer right on the page.
 - Once a week, press "Weekly review" on the page. It asks two or three questions and updates
   your plan and ideas.
 - Open it any time, on your phone too. Ask me to add a tool or change your goal whenever you

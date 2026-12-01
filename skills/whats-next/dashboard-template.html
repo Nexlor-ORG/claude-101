@@ -165,11 +165,12 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 .safe { font-size: 12.5px; color: var(--dim); }
 .btn.saved { color: var(--good); }
 
-.att-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.att-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); grid-auto-flow: dense; gap: 12px; }
 .att, .idea { display: flex; flex-direction: column; gap: 6px; }
 .att .label { margin-bottom: 0; }
 .att.act { background: var(--act-tile); box-shadow: var(--act-edge); }
 .att .prompt-box, .idea .prompt-box { margin-top: 8px; }
+.att .prompt-box, .att .inline-drafts { color: var(--text); }
 .ideas-empty { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .ideas-empty p { color: var(--dim); }
 .acts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
@@ -672,7 +673,7 @@ function attentionView(measures, hand, mem, now) {
     return { ids: ["att-" + m.id].concat(fix ? [fix.id] : []), label: m.label, tone: m.tone, title: m.alert || `${m.label}: ${m.value}`,
       note: fix ? `${fix.line}. ${fix.fact || ""}`.trim() : (m.note || ""),
       item: fix || { id: "att-" + m.id, line: m.label, button: "Ask Claude why", kind: "brief",
-        prompt: `Task: My ${m.label.toLowerCase()} is ${m.value}. ${m.note || ""}\n\nFind: the numbers behind it in ${SETUP.moneyTool || "my connected tools"}.\n\nGive me: the biggest reasons in plain words, with the amounts, and the first thing I should do this week. Under 200 words.` } };
+        prompt: `Task: ${m.alert || `My ${m.label.toLowerCase()} is ${m.value}`}. ${m.note || ""}\n\nFind: the numbers behind it in ${SETUP.moneyTool || "my connected tools"}.\n\nGive me: the biggest reasons in plain words, with the amounts, and the first thing I should do this week. Under 200 words.` } };
   };
   flagged.filter((m) => m.tone === "act").forEach((m) => list.push(entry(m, true)));
   hand.filter((h) => !used.has(h.id)).forEach((h) => list.push({ ids: [h.id], label: "Claude can do this", tone: "hand", title: h.line, note: h.fact || "", item: h }));
@@ -944,6 +945,16 @@ function togglePrompt(id, text) {
   ui.promptOpen = id; render(); copy(text);
 }
 
+// A button that has Claude do an item's work on the page; the answer shows under it.
+function claudeButton(item, label) {
+  const busy = ui.active === item.id && ui.phase === "working", open = ui.active === item.id && ui.phase === "ready";
+  const main = btn("", "btn sm", () => { if (open) { ui.active = null; ui.phase = null; render(); } else doHere(item); });
+  if (busy) main.append(el("span", "dot"));
+  main.append(busy ? "Thinking…" : open ? "Hide answer" : label);
+  main.setAttribute("aria-busy", String(busy)); main.setAttribute("aria-expanded", String(open));
+  return { main, panel: open && ui.drafts[item.id] ? draftsPanel(item, ui.drafts[item.id]) : null };
+}
+
 function rowItem(item, i, team) {
   const li = el("li", "tile row-item" + (i === 0 ? " first" : "")), text = el("div"), side = el("div", "side-acts"), links = el("div", "links");
   text.style.minWidth = "0";
@@ -1101,10 +1112,14 @@ function render() {
     label.append(el("span", "", a.label));
     if (WORDS[a.tone]) label.append(el("span", "tone " + a.tone, WORDS[a.tone]));
     const what = String(a.item.button || a.item.doButton || "Ask Claude why").replace(/^Have Claude /, "").replace(/ here$/, "").replace(/^Copy prompt.*/, "ask Claude");
-    acts.append(btn(ui.promptOpen === id ? "Hide prompt" : "Copy prompt: " + what.charAt(0).toLowerCase() + what.slice(1), "btn sm", () => togglePrompt(id, prompt)),
-      btn("Done", "btn sm quiet", () => { a.ids.forEach((x) => memory.mark(x, "done")); render(); }));
+    // Claude answers on the page when it can: a "why" brief, or the paired work's drafts.
+    const doable = canDraft() && (a.item.doHere || a.item.kind === "brief"), ask = doable && claudeButton(a.item, a.item.doButton || "Ask Claude why");
+    if (doable) acts.append(ask.main, btn(ui.promptOpen === id ? "Hide prompt" : "Copy prompt", "textbtn", () => togglePrompt(id, prompt)));
+    else acts.append(btn(ui.promptOpen === id ? "Hide prompt" : "Copy prompt: " + what.charAt(0).toLowerCase() + what.slice(1), "btn sm", () => togglePrompt(id, prompt)));
+    acts.append(btn("Done", doable ? "textbtn" : "btn sm quiet", () => { a.ids.forEach((x) => memory.mark(x, "done")); render(); }));
     tile.append(label, el("p", "t", a.title), el("p", "note", a.note), acts);
     if (ui.promptOpen === id) tile.append(promptBox(prompt, () => togglePrompt(id, prompt)));
+    if (ask && ask.panel) { tile.style.gridColumn = "1 / -1"; tile.append(ask.panel); }
     box.append(tile);
   });
 
@@ -1116,10 +1131,13 @@ function render() {
   ideas.forEach((i) => {
     const tile = el("div", "tile idea"), acts = el("div", "acts"), id = "idea:" + i.id, prompt = fullPrompt(i), label = el("p", "label");
     label.style.marginBottom = "2px"; label.append(el("span", "tag goaltag", i.goal || "Toward your goal"));
-    acts.append(btn(ui.promptOpen === id ? "Hide prompt" : i.kind === "setup" ? "Show me how" : "Work on it with Claude", "btn sm", () => togglePrompt(id, prompt)),
-      btn("Not for me", "textbtn", () => { memory.mark(i.id, "skip"); render(); }));
+    const ask = canDraft() && i.kind !== "setup" && claudeButton(i, "Work on it here");
+    if (ask) acts.append(ask.main, btn(ui.promptOpen === id ? "Hide prompt" : "Copy prompt", "textbtn", () => togglePrompt(id, prompt)));
+    else acts.append(btn(ui.promptOpen === id ? "Hide prompt" : i.kind === "setup" ? "Show me how" : "Work on it with Claude", "btn sm", () => togglePrompt(id, prompt)));
+    acts.append(btn("Not for me", "textbtn", () => { memory.mark(i.id, "skip"); render(); }));
     tile.append(label, el("p", "t", i.title), el("p", "note", i.note || ""), acts);
     if (ui.promptOpen === id) tile.append(promptBox(prompt, () => togglePrompt(id, prompt)));
+    if (ask && ask.panel) { tile.style.gridColumn = "1 / -1"; tile.append(ask.panel); }
     ib.append(tile);
   });
   if (!ideas.length) {
